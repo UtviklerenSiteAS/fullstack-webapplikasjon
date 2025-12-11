@@ -1,1 +1,2 @@
-# fullstack-webapplikasjon
+# fullstack-webapplikasjon - utvikling oppgave
+
