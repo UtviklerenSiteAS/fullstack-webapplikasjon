@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   { label: "Hjem", href: "/" },
@@ -12,9 +12,39 @@ const links = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const setNavHeight = () => {
+      const h = el.getBoundingClientRect().height;
+      document.documentElement.style.setProperty("--nav-h", `${Math.round(h)}px`);
+    };
+
+    setNavHeight();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", setNavHeight);
+      return () => window.removeEventListener("resize", setNavHeight);
+    }
+
+    const ro = new ResizeObserver(setNavHeight);
+    ro.observe(el);
+    window.addEventListener("resize", setNavHeight);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", setNavHeight);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/10 bg-white/80 backdrop-blur">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-50 border-b border-black/10 bg-white/80 backdrop-blur"
+    >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
