@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Fashioo (Next.js + Tailwind + Supabase)
 
-## Getting Started
+Dette prosjektet er en enkel “fashion shop”-frontend med:
 
-First, run the development server:
+- **Next.js App Router**
+- **Tailwind CSS**
+- **Supabase (Postgres)** for produkter
+- **Responsiv navbar** + fullscreen hero header
+- **Produktkort** som kan scrolles horisontalt (x-akse)
+
+---
+
+## Lokal oppstart (fra installasjon til ferdig)
+
+### Forutsetninger
+
+- **Node.js**: anbefalt **Node 20+** (LTS)
+- **npm** (følger med Node)
+- En **Supabase**-konto (gratis fungerer)
+
+---
+
+## 1) Installer og start prosjektet lokalt
+
+1. **Klon repoet** og gå inn i prosjektmappen.
+2. **Installer avhengigheter**:
+
+```bash
+npm install
+```
+
+3. **Start dev-server**:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Åpne appen i nettleseren:
+   - `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Appen vil fungere uten Supabase også (den bruker fallback-data), men du får “ekte” produkter når Supabase er satt opp.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 2) Sett opp Supabase (database + tabell + seed data)
 
-To learn more about Next.js, take a look at the following resources:
+### A) Opprett Supabase-prosjekt
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Gå til Supabase og opprett et nytt prosjekt.
+2. Vent til databasen er klar.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### B) Lag `products`-tabellen og importer produkter
 
-## Deploy on Vercel
+1. Åpne **SQL Editor** i Supabase.
+2. Kopier inn innholdet fra:
+   - `root/sql/products.sql`
+3. Kjør scriptet.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Dette scriptet:
+- lager `public.products`
+- aktiverer **RLS**
+- lager en policy som tillater **public SELECT** (slik at frontend kan lese produktene)
+- legger inn eksempelprodukter
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 3) Koble appen til Supabase (env-variabler)
+
+I Supabase-prosjektet finner du:
+- **Project URL**
+- **anon public key**
+
+Lag en fil `root/.env.local` (lokalt) og legg inn:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_PROJECT_URL
+NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```
+
+Start dev-serveren på nytt etterpå:
+
+```bash
+npm run dev
+```
+
+---
+
+## 4) Verifiser at alt fungerer
+
+### Produkter (Supabase)
+
+1. Åpne `http://localhost:3000`
+2. Scroll ned til **Produkter**
+3. Du skal se produktkortene i en horisontal liste (x-scroll)
+
+Hvis du ikke ser produkter fra databasen:
+- sjekk at `products.sql` er kjørt i Supabase
+- sjekk at `.env.local` er riktig (URL + anon key)
+- sjekk at tabellen heter **`public.products`**
+- sjekk at RLS-policy for **SELECT** finnes (scriptet lager den)
+
+### Hero “fullscreen minus navbar”
+
+Hero-headeren er satt til:
+- `calc(100svh - var(--nav-h))`
+
+Navbaren måler sin egen høyde og setter CSS-variabelen `--nav-h`.
+
+---
+
+## Scripts (nyttige kommandoer)
+
+```bash
+# start lokalt
+npm run dev
+
+# lint
+npm run lint
+
+# build
+npm run build
+
+# kjør production build lokalt
+npm run start
+```
+
+---
+
+## Viktige filer
+
+- **Forside/hero + produkter**: `app/page.tsx`
+- **Navbar (responsiv + måler høyde)**: `app/components/Navbar.tsx`
+- **Produktkort UI**: `app/components/ProductCard.tsx`
+- **Supabase client helper**: `lib/supabase.ts`
+- **Supabase SQL schema + seed**: `sql/products.sql`
