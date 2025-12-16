@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Navbar } from "./components/Navbar";
 
 export const metadata: Metadata = {
-  title: "Blank Next App",
-  description: "Minimal blank Next.js page",
+  title: "Fashioo",
+  description: "Fashioo – fashion, enkelt og responsivt.",
 };
 
 export default function RootLayout({
@@ -12,8 +13,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="no">
+      <body className="min-h-screen bg-white text-black">
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }
