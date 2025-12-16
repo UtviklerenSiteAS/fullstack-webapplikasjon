@@ -2,8 +2,9 @@ import Image from "next/image";
 import headerImage from "./assets/images/header.png";
 import Link from "next/link";
 import { ProductCard, type Product } from "./components/ProductCard";
+import { getSupabaseClient } from "@/lib/supabase";
 
-const products: Product[] = [
+const fallbackProducts: Product[] = [
   {
     id: 1,
     name: "Essential Tee",
@@ -41,7 +42,7 @@ const products: Product[] = [
     name: "Wool Blend Coat",
     description: "Frakk i ullblanding – varm og tidløs.",
     priceCents: 199900,
-    image: headerImage,
+    image: "/file.svg",
     category: "Outerwear",
   },
   {
@@ -54,7 +55,39 @@ const products: Product[] = [
   },
 ];
 
-export default function Home() {
+type DbProductRow = {
+  id: number | string;
+  name: string;
+  description: string;
+  price_cents: number;
+  image_path: string;
+  category: string | null;
+};
+
+async function getProducts(): Promise<Product[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return fallbackProducts;
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("id,name,description,price_cents,image_path,category")
+    .order("id", { ascending: true })
+    .returns<DbProductRow[]>();
+
+  if (error || !data) return fallbackProducts;
+
+  return data.map((p) => ({
+    id: Number(p.id),
+    name: p.name,
+    description: p.description,
+    priceCents: p.price_cents,
+    image: p.image_path,
+    category: p.category ?? undefined,
+  }));
+}
+
+export default async function Home() {
+  const products = await getProducts();
   return (
     <main>
       <header className="relative min-h-[calc(100svh-var(--nav-h,64px))] w-full">
