@@ -1,6 +1,58 @@
 import Image from "next/image";
 import headerImage from "./assets/images/header.png";
 import Link from "next/link";
+import { ProductCard, type Product } from "./components/ProductCard";
+
+const products: Product[] = [
+  {
+    id: 1,
+    name: "Essential Tee",
+    description: "Myk t-skjorte i bomull med normal passform.",
+    priceCents: 29900,
+    image: "/window.svg",
+    category: "Tops",
+  },
+  {
+    id: 2,
+    name: "Relaxed Hoodie",
+    description: "Hettegenser i børstet kvalitet med snøring.",
+    priceCents: 69900,
+    image: "/vercel.svg",
+    category: "Outerwear",
+  },
+  {
+    id: 3,
+    name: "Straight Denim",
+    description: "Klassisk jeans med rett ben og høy midje.",
+    priceCents: 89900,
+    image: "/next.svg",
+    category: "Bottoms",
+  },
+  {
+    id: 4,
+    name: "Minimal Sneaker",
+    description: "Hvit sneaker med ren silhuett for hverdagsbruk.",
+    priceCents: 119900,
+    image: "/globe.svg",
+    category: "Shoes",
+  },
+  {
+    id: 5,
+    name: "Wool Blend Coat",
+    description: "Frakk i ullblanding – varm og tidløs.",
+    priceCents: 199900,
+    image: headerImage,
+    category: "Outerwear",
+  },
+  {
+    id: 6,
+    name: "Everyday Tote",
+    description: "Romslig tote-bag med solide håndtak.",
+    priceCents: 49900,
+    image: "/file.svg",
+    category: "Accessories",
+  },
+];
 
 export default function Home() {
   return (
@@ -41,8 +93,26 @@ export default function Home() {
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
         <section id="produkter" className="scroll-mt-24 border-t border-black/10 py-12">
-          <h2 className="text-xl font-semibold">Produkter</h2>
-          <p className="mt-2 text-black/70">Her kommer produktoversikten.</p>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-semibold">Produkter</h2>
+              <p className="mt-2 text-black/70">Populære varer akkurat nå.</p>
+            </div>
+            <Link href="#handle" className="text-sm font-semibold text-black/80 hover:text-black">
+              Til handlekurv →
+            </Link>
+          </div>
+
+          <div className="mt-6 -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            {products.map((p) => (
+              <div
+                key={p.id}
+                className="w-[80%] shrink-0 snap-start sm:w-[360px] lg:w-[340px]"
+              >
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
         </section>
 
         <section id="om" className="scroll-mt-24 border-t border-black/10 py-12">
