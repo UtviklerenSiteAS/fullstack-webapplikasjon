@@ -54,8 +54,14 @@ export default function LoginPage() {
           router.refresh();
         }
       }
-    } catch (err: any) {
-      setError(err?.message ?? "Noe gikk galt");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err && "message" in err
+            ? String((err as { message: unknown }).message)
+            : "Noe gikk galt";
+      setError(message);
     } finally {
       setLoading(false);
     }

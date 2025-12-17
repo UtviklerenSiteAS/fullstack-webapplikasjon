@@ -1,12 +1,15 @@
-import Image, { type StaticImageData } from "next/image";
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { useCart } from "./CartProvider";
 
 export type Product = {
   id: number;
   name: string;
   description: string;
   priceCents: number;
-  image: StaticImageData | string;
+  image: string;
   category?: string;
 };
 
@@ -20,6 +23,8 @@ function formatPriceNok(priceCents: number) {
 }
 
 export function ProductCard({ product }: { product: Product }) {
+  const { addItem } = useCart();
+
   return (
     <article className="group overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-black/5">
@@ -46,12 +51,23 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-2 line-clamp-2 text-sm text-black/70">{product.description}</p>
 
         <div className="mt-4 flex items-center gap-2">
-          <Link
-            href="#handle"
+          <button
+            type="button"
+            onClick={() => {
+              addItem({
+                id: product.id,
+                name: product.name,
+                priceCents: product.priceCents,
+                image: product.image,
+              });
+
+              const el = document.getElementById("handle");
+              el?.scrollIntoView({ behavior: "smooth" });
+            }}
             className="inline-flex flex-1 items-center justify-center rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-black/90"
           >
             Legg i kurv
-          </Link>
+          </button>
           <Link
             href="#produkter"
             className="inline-flex items-center justify-center rounded-full border border-black/15 px-4 py-2 text-sm font-semibold text-black/80 hover:bg-black/5 hover:text-black"

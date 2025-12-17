@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthProvider";
+import { useCart } from "./CartProvider";
 
 const links = [
   { label: "Hjem", href: "/" },
@@ -17,6 +18,7 @@ export function Navbar() {
   const headerRef = useRef<HTMLElement | null>(null);
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
+  const { totalItems } = useCart();
 
   useEffect(() => {
     const el = headerRef.current;
@@ -73,7 +75,7 @@ export function Navbar() {
             href="#handle"
             className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-black/90"
           >
-            Handle
+            Handle{totalItems > 0 ? ` (${totalItems})` : ""}
           </Link>
 
           {!loading ? (
@@ -165,7 +167,7 @@ export function Navbar() {
               className="mt-1 rounded-md bg-black px-3 py-2 text-center text-sm font-semibold text-white hover:bg-black/90"
               onClick={() => setOpen(false)}
             >
-              Handle
+              Handle{totalItems > 0 ? ` (${totalItems})` : ""}
             </Link>
 
             {!loading ? (

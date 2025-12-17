@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "./components/Navbar";
 import { AuthProvider } from "./components/AuthProvider";
+import { CartProvider } from "./components/CartProvider";
 
 export const metadata: Metadata = {
   title: "Fashioo",
@@ -17,8 +18,10 @@ export default function RootLayout({
     <html lang="no">
       <body className="min-h-screen bg-white text-black">
         <AuthProvider>
-          <Navbar />
-          {children}
+          <CartProvider>
+            <Navbar />
+            {children}
+          </CartProvider>
         </AuthProvider>
       </body>
     </html>

@@ -14,15 +14,12 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const supabase = getSupabaseBrowserClient();
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => Boolean(supabase));
 
   useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     supabase.auth
       .getSession()
@@ -38,7 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [supabase]);
 
   const value = useMemo<AuthContextValue>(() => {
     return {

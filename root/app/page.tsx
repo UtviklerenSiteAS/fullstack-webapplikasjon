@@ -3,6 +3,7 @@ import headerImage from "./assets/images/header.png";
 import Link from "next/link";
 import { ProductCard, type Product } from "./components/ProductCard";
 import { getSupabaseClient } from "@/lib/supabase";
+import { CartSection } from "./components/CartSection";
 
 const fallbackProducts: Product[] = [
   {
@@ -160,7 +161,8 @@ export default async function Home() {
 
         <section id="handle" className="scroll-mt-24 border-t border-black/10 py-12">
           <h2 className="text-xl font-semibold">Handle</h2>
-          <p className="mt-2 text-black/70">CTA/handlekurv/checkout kommer her.</p>
+          <p className="mt-2 text-black/70">Varer du har lagt til i handlekurven.</p>
+          <CartSection />
         </section>
       </div>
     </main>
