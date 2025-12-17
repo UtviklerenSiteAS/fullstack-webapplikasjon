@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "./AuthProvider";
 
 const links = [
   { label: "Hjem", href: "/" },
@@ -13,6 +15,8 @@ const links = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const router = useRouter();
+  const { user, loading, signOut } = useAuth();
 
   useEffect(() => {
     const el = headerRef.current;
@@ -71,6 +75,28 @@ export function Navbar() {
           >
             Handle
           </Link>
+
+          {!loading ? (
+            user ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  router.refresh();
+                }}
+                className="text-sm font-semibold text-black/70 hover:text-black"
+              >
+                Logg ut
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                className="text-sm font-semibold text-black/70 hover:text-black"
+              >
+                Logg inn
+              </Link>
+            )
+          ) : null}
         </div>
 
         <button
@@ -141,6 +167,30 @@ export function Navbar() {
             >
               Handle
             </Link>
+
+            {!loading ? (
+              user ? (
+                <button
+                  type="button"
+                  className="mt-1 rounded-md border border-black/15 px-3 py-2 text-sm font-semibold text-black/80 hover:bg-black/5 hover:text-black"
+                  onClick={async () => {
+                    setOpen(false);
+                    await signOut();
+                    router.refresh();
+                  }}
+                >
+                  Logg ut
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  className="mt-1 rounded-md border border-black/15 px-3 py-2 text-center text-sm font-semibold text-black/80 hover:bg-black/5 hover:text-black"
+                  onClick={() => setOpen(false)}
+                >
+                  Logg inn
+                </Link>
+              )
+            ) : null}
           </div>
         </div>
       </div>
